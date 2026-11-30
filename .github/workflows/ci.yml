@@ -37,7 +37,7 @@ jobs:
           done
 
   api-typecheck:
-    name: EchoTune API typecheck and production build
+    name: EchoTune API tests, typecheck and production build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -53,6 +53,9 @@ jobs:
 
       - name: Install API dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Run API validation tests
+        run: npm test
 
       - name: Type-check API
         run: npm run typecheck
