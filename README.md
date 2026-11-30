@@ -159,7 +159,7 @@ This is an **active upgrade**, not a claim that every streaming feature is produ
 
 ## Author
 
-Built and maintained by [Ujjwal Painuly](https://github.com/ayushpainuly1234-ui).
+Built and maintained by [Ujjwal Painuly](https://github.com/ujjwal-painuly).
 
 ---
 
