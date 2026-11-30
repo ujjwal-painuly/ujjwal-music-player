@@ -5,11 +5,12 @@ import { z } from "zod";
 import { User } from "../models/User.js";
 import { env } from "../config/env.js";
 import { requireAuth, type AuthRequest } from "../middleware/auth.js";
+import { isBcryptPasswordWithinLimit } from "../utils/validation.js";
 
 export const authRouter = Router();
 
 const bcryptPassword = z.string().min(8).max(72).refine(
-  (value) => Buffer.byteLength(value, "utf8") <= 72,
+  isBcryptPasswordWithinLimit,
   "Password must be at most 72 bytes when UTF-8 encoded"
 );
 const registerSchema = z.object({
