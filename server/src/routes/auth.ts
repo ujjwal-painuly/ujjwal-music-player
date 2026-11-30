@@ -8,15 +8,22 @@ import { requireAuth, type AuthRequest } from "../middleware/auth.js";
 
 export const authRouter = Router();
 
+const bcryptPassword = z.string().min(8).max(72).refine(
+  (value) => Buffer.byteLength(value, "utf8") <= 72,
+  "Password must be at most 72 bytes when UTF-8 encoded"
+);
 const registerSchema = z.object({
   displayName: z.string().trim().min(2).max(60),
   email: z.string().trim().email().max(254),
-  password: z.string().min(8).max(72)
+  password: bcryptPassword
 });
 const loginSchema = z.object({
   email: z.string().trim().email().max(254),
-  password: z.string().min(8).max(72)
+  password: bcryptPassword
 });
+
+// Keep unknown-account login attempts close to the cost of a real password check.
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("echotune-login-timing-placeholder", 12);
 
 function createAccessToken(userId: string) {
   return jwt.sign({}, env.JWT_ACCESS_SECRET, {
@@ -52,7 +59,10 @@ authRouter.post("/login", async (req, res, next) => {
     if (!parsed.success) return res.status(400).json({ error: { code: "VALIDATION_ERROR", details: parsed.error.flatten() } });
 
     const user = await User.findOne({ email: parsed.data.email.toLowerCase() }).select("+passwordHash");
-    if (!user || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
+    const passwordHash = user?.passwordHash ?? DUMMY_PASSWORD_HASH;
+    const passwordMatches = await bcrypt.compare(parsed.data.password, passwordHash);
+
+    if (!user || !passwordMatches) {
       return res.status(401).json({ error: { code: "INVALID_CREDENTIALS", message: "Email or password is incorrect." } });
     }
 
