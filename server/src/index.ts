@@ -8,6 +8,9 @@ import { authRouter } from "./routes/auth.js";
 import { trackRouter } from "./routes/tracks.js";
 
 const app = express();
+// The API is hosted behind one trusted reverse proxy (for example, Render).
+// Trust only that hop so rate limiting can identify the actual client IP safely.
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
