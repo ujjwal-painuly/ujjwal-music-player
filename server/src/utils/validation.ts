@@ -4,10 +4,16 @@ export function parseBoundedInteger(
   maximum: number
 ): number | null {
   if (value === undefined) return defaultValue;
-  if (typeof value !== "string" || !/^\\d+$/.test(value)) return null;
+  if (typeof value !== "string" || value.trim() !== "" && value !== value.trim()) return null;
 
   const parsed = Number(value);
-  if (!Number.isSafeInteger(parsed) || parsed < 1 || parsed > maximum) return null;
+  if (
+    !Number.isSafeInteger(parsed)
+    || parsed < 1
+    || parsed > maximum
+    || String(parsed) !== value
+  ) return null;
+
   return parsed;
 }
 
